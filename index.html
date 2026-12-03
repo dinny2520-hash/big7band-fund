@@ -281,6 +281,46 @@ tbody tr:last-child td{border-bottom:none}
 .share-btn-img{background:var(--accent);color:#000}
 .share-btn-copy{background:var(--bg3);color:var(--text);border:1px solid var(--border2)!important}
 
+/* ===== MONTHLY SUMMARY (สรุปรายเดือน) ===== */
+.mo-nav{display:flex;gap:8px;align-items:stretch;margin-bottom:16px}
+.mo-nav-btn{flex:0 0 44px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:22px;line-height:1;cursor:pointer}
+.mo-nav-btn:disabled{opacity:.3;cursor:default}
+.mo-nav-btn:active:not(:disabled){transform:scale(.95)}
+.mo-select{flex:1;min-width:0;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'Kanit',sans-serif;font-size:16px;font-weight:500;text-align:center;text-align-last:center;outline:none;-webkit-appearance:none;appearance:none}
+.mo-select option{background:var(--bg2)}
+.mo-actions{display:flex;gap:8px;margin-bottom:16px}
+.mo-actions .btn{flex:1}
+.mo-sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.mo-sec-total{font-family:'Kanit',sans-serif;font-size:18px;font-weight:600;white-space:nowrap}
+.mo-grp{border-bottom:1px solid var(--border);padding:10px 0}
+.mo-grp:last-child{border-bottom:none}
+.mo-head{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.mo-head-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.mo-name{font-size:15px;font-weight:500;min-width:0;word-break:break-word}
+.mo-name small{font-size:12px;color:var(--text3);font-weight:400;margin-left:4px}
+.mo-caret{display:inline-block;width:14px;color:var(--text3);transition:transform .15s}
+.mo-grp.open .mo-caret{transform:rotate(90deg)}
+.mo-amt{font-family:'Kanit',sans-serif;font-weight:500;white-space:nowrap}
+.mo-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.mo-bar i{display:block;height:100%;border-radius:3px}
+.mo-items{display:none;margin-top:6px;padding-left:14px}
+.mo-grp.open .mo-items{display:block}
+.mo-item{display:flex;gap:10px;align-items:baseline;padding:5px 0;font-size:13px;color:var(--text2)}
+.mo-d{flex:0 0 44px;color:var(--text3)}
+.mo-t{flex:1;min-width:0;word-break:break-word}
+.mo-a{white-space:nowrap;font-family:'Kanit',sans-serif;color:var(--text)}
+.mo-note{font-size:13px;color:var(--text2);line-height:1.7}
+.mo-empty{color:var(--text3);font-size:13px;padding:10px 0}
+#mo-img-modal .modal-box{max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+#mo-img{width:100%;border-radius:10px;display:block;margin-top:12px;background:#0d0f14}
+@media(max-width:768px){
+  .mo-select{font-size:20px!important;padding:14px 12px!important}
+  .mo-nav-btn{flex:0 0 58px!important;font-size:28px!important}
+  .mo-name{font-size:18px!important}.mo-name small{font-size:14px!important}
+  .mo-amt{font-size:19px!important}.mo-item{font-size:16px!important}.mo-d{flex:0 0 58px!important}
+  .mo-sec-total{font-size:22px!important}.mo-note{font-size:16px!important}.mo-empty{font-size:16px!important}
+}
+
 /* ===== STAT CARD คลิกได้ + DETAIL MODAL ===== */
 .stat-card.clickable{cursor:pointer;position:relative;transition:transform .12s,border-color .2s;user-select:none}
 .stat-card.clickable::after{content:'›';position:absolute;top:8px;right:12px;font-size:20px;line-height:1;color:var(--text3)}
@@ -674,6 +714,24 @@ tbody tr:last-child td{border-bottom:none}
       <div class="card"><div class="card-title"><span class="card-dot"></span>สรุปรายสมาชิก</div><div class="member-grid" id="report-members"></div></div>
     </div>
 
+    <!-- MONTHLY SUMMARY (all members) -->
+    <div id="page-monthly" class="page">
+      <div class="page-header"><div class="page-title">สรุปรายเดือน</div><div class="page-sub">รายรับ-รายจ่ายแยกตามเดือน พร้อมรายละเอียด</div></div>
+      <div class="mo-nav">
+        <button class="mo-nav-btn" id="mo-prev" onclick="moStep(1)" aria-label="เดือนก่อนหน้า">‹</button>
+        <select class="mo-select" id="mo-select" onchange="moSet(this.value)"></select>
+        <button class="mo-nav-btn" id="mo-next" onclick="moStep(-1)" aria-label="เดือนถัดไป">›</button>
+      </div>
+      <div class="stats" id="mo-stats" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div class="mo-actions">
+        <button class="btn btn-primary" onclick="moOpenImage()">📷 บันทึกรูป</button>
+        <button class="btn btn-ghost" onclick="moToggleAll()">↕ ขยาย/ย่อ</button>
+      </div>
+      <div class="card"><div class="mo-sec-head"><div class="card-title" style="margin-bottom:0"><span class="card-dot" style="background:var(--green)"></span>รายรับ — รับจากไหน</div><div class="mo-sec-total" id="mo-inc-total" style="color:var(--green)"></div></div><div id="mo-inc-list"></div></div>
+      <div class="card"><div class="mo-sec-head"><div class="card-title" style="margin-bottom:0"><span class="card-dot" style="background:var(--red)"></span>รายจ่าย — จ่ายอะไร</div><div class="mo-sec-total" id="mo-exp-total" style="color:var(--red)"></div></div><div id="mo-exp-list"></div></div>
+      <div class="card" id="mo-loan-card" style="display:none"><div class="card-title"><span class="card-dot" style="background:var(--amber)"></span>เงินกู้ในเดือนนี้</div><div class="mo-note" id="mo-loan-note"></div></div>
+    </div>
+
     <!-- SETTINGS -->
     <div id="page-settings" class="page">
       <div class="page-header"><div class="page-title">ตั้งค่าระบบ</div><div class="page-sub">เฉพาะ ชิษณุพงศ์</div></div>
@@ -757,6 +815,22 @@ tbody tr:last-child td{border-bottom:none}
   </div>
 </div>
 
+<!-- MONTHLY IMAGE MODAL -->
+<div class="modal-overlay" id="mo-img-modal" onclick="if(event.target===this)moCloseImage()">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="moCloseImage()">✕</button>
+    <div class="modal-title">รูปสรุปรายเดือน</div>
+    <div class="modal-sub" id="mo-img-sub"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" style="flex:1" onclick="moDownload()">⬇️ ดาวน์โหลดรูป</button>
+      <button class="btn btn-ghost" id="mo-share-btn" style="flex:1;display:none" onclick="moShare()">📤 ส่งต่อ</button>
+    </div>
+    <div class="dt-sub" style="margin-top:8px">ถ้าดาวน์โหลดไม่ได้ ให้กดค้างที่รูปแล้วเลือก “บันทึกรูปภาพ”</div>
+    <img id="mo-img" alt="สรุปรายเดือน">
+  </div>
+</div>
+
 <!-- SHARE MODAL -->
 <div class="modal-overlay" id="share-modal">
   <div class="modal-box">
@@ -816,6 +890,7 @@ const ALL_PAGES=[
   {id:'transactions',label:'รายรับ-จ่าย',icon:'<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/></svg>',roles:['admin','superadmin']},
   {id:'payouts',label:'จ่ายสมาชิก',icon:'<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 9V7a5 5 0 0 0-10 0v2"/><rect x="1" y="9" width="22" height="13" rx="2"/><circle cx="12" cy="15" r="2"/></svg>',roles:['admin','superadmin']},
   {id:'loans',label:'กู้เงิน',icon:'<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',roles:['all']},
+  {id:'monthly',label:'สรุปเดือน',icon:'<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',roles:['all']},
   {id:'report',label:'รายงาน',icon:'<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',roles:['all']},
   {id:'settings',label:'ตั้งค่า',icon:'<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',roles:['superadmin']},
 ];
@@ -1144,7 +1219,7 @@ function go(name){
   const mbTitle=document.getElementById('mb-title');
   if(mbTitle&&p)mbTitle.textContent=p.label;
   renders[name]&&renders[name]();
-  if(['approval','loans','dashboard'].includes(name))refreshData();
+  if(['approval','loans','dashboard','monthly'].includes(name))refreshData();
 }
 
 const INTEREST_RATE=0.02;
@@ -1340,6 +1415,7 @@ const renders={
       :'<tr class="empty-row"><td colspan="5">ยังไม่มีรายการ</td></tr>';
     updateSidebar();
   },
+  monthly(){renderMonthly();},
   report(){
     const{income,expense,payout,loanOut,repaid,balance}=calcBalance();
     document.getElementById('report-stats').innerHTML=[
@@ -1883,6 +1959,241 @@ function openDetail(kind){
 function showMoreDetail(){_detail.all=true;renderDetail();}
 function closeDetail(){document.getElementById('detail-modal').classList.remove('show');_detail={kind:'',all:false};}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();});
+
+// ===== MONTHLY SUMMARY (สรุปรายเดือน) =====
+const TH_MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+let moKey='',moGroupIds=[],moImgUrl='',moImgBlob=null,moImgName='';
+const moOpen=new Set();
+const MO_IMG_ITEM_CAP=20; // จำนวนรายการต่อหมวดสูงสุดในรูป (กันรูปยาวเกินจนบันทึกไม่ได้)
+function monthKeyOf(d){
+  const s=String(d||'').trim();
+  let m=s.match(/^(\d{4})-(\d{2})/);if(m)return m[1]+'-'+m[2];
+  m=s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0');
+  return '';
+}
+function monthLabel(k){const a=k.split('-').map(Number);return TH_MONTHS[a[1]-1]+' '+(a[0]+543);}
+function shortDate(d){const m=String(d||'').match(/^\d{4}-(\d{2})-(\d{2})/);return m?m[2]+'/'+m[1]:fmtDate(d);}
+function pctText(v,total){if(!(total>0)||!(v>0))return '0%';const p=v/total*100;return p<1?'<1%':Math.round(p)+'%';}
+function r2(n){return Math.round((+n||0)*100)/100;}
+function repayPrincipal(r){ // เงินต้นในรายการรับคืน (ดอกเบี้ยถูกนับเป็นรายรับแล้ว) — ตรงกับ calcBalance
+  if(r.loanId){
+    const loan=DB.loans.find(l=>String(l.id)===String(r.loanId));
+    if(loan&&+loan.amount>0){const tot=calcTotal(+loan.amount);return tot>0?r2((+r.amount/tot)*(+loan.amount)):+r.amount;}
+  }
+  return +r.amount||0;
+}
+function allMonthKeys(){
+  const set=new Set([today().substring(0,7)]);
+  [...DB.transactions,...DB.payouts,...DB.loans,...DB.repayments].forEach(r=>{const k=monthKeyOf(r.date);if(k)set.add(k);});
+  return [...set].sort().reverse();
+}
+function balanceUpTo(k){ // ยอดคงเหลือกองทุน ณ สิ้นเดือน k
+  const ok=d=>{const m=monthKeyOf(d);return !m||m<=k;};
+  let b=0;
+  DB.transactions.forEach(t=>{if(ok(t.date))b+=(t.type==='income'?1:-1)*(+t.amount||0);});
+  DB.payouts.forEach(p=>{if(ok(p.date))b-=+p.amount||0;});
+  DB.loans.forEach(l=>{if(l.status==='approved'&&ok(l.date))b-=+l.amount||0;});
+  DB.repayments.forEach(r=>{if(ok(r.date))b+=repayPrincipal(r);});
+  return r2(b);
+}
+function monthData(k){
+  const inc={},exp={};
+  const grp=(map,key,name,kind)=>map[key]||(map[key]={key,name,kind,total:0,items:[]});
+  DB.transactions.forEach(t=>{
+    if(monthKeyOf(t.date)!==k)return;
+    const name=t.category||'อื่นๆ',a=+t.amount||0;
+    const g=grp(t.type==='income'?inc:exp,'c:'+name,name,'tx');
+    g.total+=a;g.items.push({date:t.date,id:t.id,text:t.note||'',amount:a});
+  });
+  DB.payouts.forEach(p=>{
+    if(monthKeyOf(p.date)!==k)return;
+    const a=+p.amount||0,g=grp(exp,'payout','จ่ายสมาชิก','payout');
+    g.total+=a;g.items.push({date:p.date,id:p.id,text:mName(p.member)+(p.note?' · '+p.note:''),amount:a});
+  });
+  const fin=map=>Object.values(map).map(g=>{
+    g.total=r2(g.total);
+    g.items.sort((a,b)=>String(a.date).localeCompare(String(b.date))||((+a.id||0)-(+b.id||0)));
+    return g;
+  }).sort((a,b)=>b.total-a.total);
+  const incG=fin(inc),expG=fin(exp),sum=gs=>r2(gs.reduce((s,g)=>s+g.total,0));
+  const given=DB.loans.filter(l=>l.status==='approved'&&monthKeyOf(l.date)===k);
+  const reps=DB.repayments.filter(r=>monthKeyOf(r.date)===k);
+  return{incG,expG,income:sum(incG),expense:sum(expG),
+    loanGiven:r2(given.reduce((s,l)=>s+(+l.amount||0),0)),loanCount:given.length,
+    repaidP:r2(reps.reduce((s,r)=>s+repayPrincipal(r),0)),repayCount:reps.length,
+    balance:balanceUpTo(k)};
+}
+function moGroupHtml(g,total,color,id){
+  const pct=total>0?Math.round(g.total/total*100):0,pctT=pctText(g.total,total);
+  return `<div class="mo-grp${moOpen.has(id)?' open':''}" id="mo-g-${id}">
+    <div class="mo-head" role="button" tabindex="0" onclick="moToggle('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();moToggle('${id}')}">
+      <div class="mo-head-top"><span class="mo-name"><span class="mo-caret">›</span>${escH(g.name)}<small>${g.items.length} รายการ · ${pctT}</small></span><span class="mo-amt" style="color:${color}">฿${fmt(g.total)}</span></div>
+      <div class="mo-bar"><i style="width:${Math.max(pct,2)}%;background:${color}"></i></div>
+    </div>
+    <div class="mo-items">${g.items.map(it=>`<div class="mo-item"><span class="mo-d">${shortDate(it.date)}</span><span class="mo-t">${escH(it.text)||'-'}</span><span class="mo-a">฿${fmt(it.amount)}</span></div>`).join('')}</div>
+  </div>`;
+}
+function renderMonthly(){
+  const keys=allMonthKeys(),cur=today().substring(0,7);
+  if(!moKey||!keys.includes(moKey))moKey=cur;
+  document.getElementById('mo-select').innerHTML=keys.map(k=>`<option value="${k}"${k===moKey?' selected':''}>${monthLabel(k)}</option>`).join('');
+  const i=keys.indexOf(moKey);
+  document.getElementById('mo-prev').disabled=i>=keys.length-1;
+  document.getElementById('mo-next').disabled=i<=0;
+  const d=monthData(moKey),net=r2(d.income-d.expense);
+  document.getElementById('mo-stats').innerHTML=[
+    {l:'รายรับ',v:'฿'+fmt(d.income),c:'green',i:'📈'},
+    {l:'รายจ่าย',v:'฿'+fmt(d.expense),c:'red',i:'📉'},
+    {l:'สุทธิเดือนนี้',v:(net>0?'+':net<0?'-':'')+'฿'+fmt(Math.abs(net)),c:net>=0?'green':'red',i:'⚖️'},
+    {l:'คงเหลือสิ้นเดือน',v:'฿'+fmt(d.balance),c:d.balance>=0?'amber':'red',i:'💰'},
+  ].map(c=>`<div class="stat-card"><div class="stat-icon">${c.i}</div><div class="stat-label">${c.l}</div><div class="stat-val ${c.c}">${c.v}</div></div>`).join('');
+  moGroupIds=[];
+  const list=(gs,total,pfx,emptyMsg)=>gs.length?gs.map((g,n)=>{
+    const id=pfx+n;moGroupIds.push(id);
+    return moGroupHtml(g,total,pfx==='i'?'var(--green)':g.kind==='payout'?'var(--blue)':'var(--red)',id);
+  }).join(''):`<div class="mo-empty">${emptyMsg}</div>`;
+  document.getElementById('mo-inc-total').textContent='฿'+fmt(d.income);
+  document.getElementById('mo-exp-total').textContent='฿'+fmt(d.expense);
+  document.getElementById('mo-inc-list').innerHTML=list(d.incG,d.income,'i','ไม่มีรายรับในเดือนนี้');
+  document.getElementById('mo-exp-list').innerHTML=list(d.expG,d.expense,'e','ไม่มีรายจ่ายในเดือนนี้');
+  const lc=document.getElementById('mo-loan-card');
+  if(d.loanCount||d.repayCount){
+    lc.style.display='block';
+    document.getElementById('mo-loan-note').innerHTML=
+      `ปล่อยกู้ ${d.loanCount} รายการ รวม <b>฿${fmt(d.loanGiven)}</b><br>รับคืนเงินต้น ${d.repayCount} รายการ รวม <b>฿${fmt(d.repaidP)}</b><br><span style="color:var(--text3)">เงินต้นไม่นับเป็นรายรับ-รายจ่าย ส่วนดอกเบี้ยนับเป็นรายรับในหมวด “ดอกเบี้ยกู้ยืม” แล้ว</span>`;
+  }else lc.style.display='none';
+}
+function moSet(k){moKey=k;moOpen.clear();renderMonthly();window.scrollTo(0,0);}
+function moStep(dir){ // dir=1 → เดือนก่อนหน้า, -1 → เดือนถัดไป (ข้ามเดือนที่ไม่มีรายการ)
+  const keys=allMonthKeys(),i=keys.indexOf(moKey)+dir;
+  if(i>=0&&i<keys.length)moSet(keys[i]);
+}
+function moToggle(id){
+  if(moOpen.has(id))moOpen.delete(id);else moOpen.add(id);
+  const el=document.getElementById('mo-g-'+id);if(el)el.classList.toggle('open',moOpen.has(id));
+}
+function moToggleAll(){
+  const allOpen=moGroupIds.length&&moGroupIds.every(id=>moOpen.has(id));
+  moGroupIds.forEach(id=>{if(allOpen)moOpen.delete(id);else moOpen.add(id);const el=document.getElementById('mo-g-'+id);if(el)el.classList.toggle('open',!allOpen);});
+}
+
+// ----- วาดรูปสรุป (canvas) -----
+function moFit(ctx,txt,font,maxW){
+  ctx.font=font;txt=String(txt==null?'':txt);
+  if(ctx.measureText(txt).width<=maxW)return txt;
+  const segs=(typeof Intl!=='undefined'&&Intl.Segmenter)?[...new Intl.Segmenter('th',{granularity:'grapheme'}).segment(txt)].map(x=>x.segment):Array.from(txt);
+  while(segs.length>1&&ctx.measureText(segs.join('')+'…').width>maxW)segs.pop();
+  return segs.join('')+'…';
+}
+function moPaint(ctx,W,H,d,k,logo,draw){
+  const P=36,IW=W-P*2,F="'Sarabun','Kanit',sans-serif",FK="'Kanit','Sarabun',sans-serif";
+  const C={green:'#22c55e',red:'#ef4444',blue:'#60a5fa',amber:'#f0a500',text:'#f0eeea',t2:'#9ca3af',t3:'#6b7280',line:'rgba(255,255,255,0.10)',card:'#13161e',box:'#1a1e29'};
+  const T=(t,x,y,font,color,al)=>{if(!draw)return;ctx.font=font;ctx.fillStyle=color;ctx.textAlign=al||'left';ctx.fillText(t,x,y);};
+  const R=(x,y,w,h,r,fill)=>{if(!draw)return;ctx.fillStyle=fill;roundRect(ctx,x,y,w,h,r);ctx.fill();};
+  if(draw){ctx.fillStyle='#0d0f14';ctx.fillRect(0,0,W,H);ctx.fillStyle=C.card;ctx.fillRect(0,0,W,H);R(0,0,W,8,0,C.amber);}
+  let y=36;
+  // หัวกระดาษ
+  if(logo&&draw){ctx.save();roundRect(ctx,P,y,64,64,14);ctx.clip();ctx.drawImage(logo,P,y,64,64);ctx.restore();}
+  const hx=logo?P+80:P;
+  T('กองทุนวง Big Seven Band',hx,y+28,'600 26px '+FK,C.text);
+  T('สรุปรายรับ-รายจ่าย ประจำเดือน '+monthLabel(k),hx,y+56,'400 18px '+F,C.t2);
+  y+=64+22;
+  if(draw){ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();}
+  y+=20;
+  // กล่องสรุป 3 ช่อง
+  const net=r2(d.income-d.expense),bw=(IW-24)/3;
+  [['รายรับ','฿'+fmt(d.income),C.green],['รายจ่าย','฿'+fmt(d.expense),C.red],['สุทธิเดือนนี้',(net>0?'+':net<0?'-':'')+'฿'+fmt(Math.abs(net)),net>=0?C.green:C.red]].forEach((b,n)=>{
+    const x=P+n*(bw+12);R(x,y,bw,84,12,C.box);
+    T(b[0],x+16,y+28,'400 15px '+F,C.t2);
+    T(moFit(ctx,b[1],'600 25px '+FK,bw-32),x+16,y+64,'600 25px '+FK,b[2]);
+  });
+  y+=84+12;
+  R(P,y,IW,50,12,C.box);
+  T('ยอดคงเหลือกองทุน ณ สิ้นเดือน',P+16,y+31,'400 16px '+F,C.t2);
+  T('฿'+fmt(d.balance),W-P-16,y+33,'600 22px '+FK,d.balance>=0?C.amber:C.red,'right');
+  y+=50+26;
+  const section=(title,total,color,groups,emptyMsg,isInc)=>{
+    R(P,y-20,6,26,3,color);
+    T(title,P+18,y,'600 22px '+FK,C.text);
+    T('฿'+fmt(total),W-P,y,'600 22px '+FK,color,'right');
+    y+=22;
+    if(!groups.length){T(emptyMsg,P+18,y+14,'400 16px '+F,C.t3);y+=40;return;}
+    groups.forEach(g=>{
+      const gc=isInc?C.green:g.kind==='payout'?C.blue:C.red;
+      const pct=total>0?Math.round(g.total/total*100):0;
+      const amt='฿'+fmt(g.total);
+      let amtW=120;if(draw){ctx.font='600 19px '+FK;amtW=ctx.measureText(amt).width;}
+      const name=moFit(ctx,g.name,'600 19px '+F,IW-amtW-150);
+      T(name,P,y+14,'600 19px '+F,C.text);
+      if(draw){ctx.font='600 19px '+F;const nx=P+ctx.measureText(name).width+10;T(g.items.length+' รายการ · '+pctText(g.total,total),nx,y+14,'400 14px '+F,C.t3);}
+      T(amt,W-P,y+14,'600 19px '+FK,gc,'right');
+      y+=24;
+      R(P,y,IW,6,3,C.line);R(P,y,Math.max(IW*pct/100,6),6,3,gc);
+      y+=6+14;
+      g.items.slice(0,MO_IMG_ITEM_CAP).forEach(it=>{
+        T(shortDate(it.date),P+12,y+4,'400 14px '+F,C.t3);
+        T(moFit(ctx,it.text||'-','400 15px '+F,IW-12-58-130),P+12+58,y+4,'400 15px '+F,C.t2);
+        T('฿'+fmt(it.amount),W-P,y+4,'400 15px '+FK,C.text,'right');
+        y+=26;
+      });
+      if(g.items.length>MO_IMG_ITEM_CAP){T('…และอีก '+(g.items.length-MO_IMG_ITEM_CAP)+' รายการ (ดูทั้งหมดในแอป)',P+12,y+4,'400 14px '+F,C.t3);y+=26;}
+      y+=12;
+    });
+  };
+  section('รายรับ',d.income,C.green,d.incG,'ไม่มีรายรับในเดือนนี้',true);
+  y+=14;
+  section('รายจ่าย',d.expense,C.red,d.expG,'ไม่มีรายจ่ายในเดือนนี้',false);
+  if(d.loanCount||d.repayCount){
+    y+=6;R(P,y,IW,78,12,C.box);
+    T('เงินกู้ในเดือนนี้ (เงินต้น ไม่นับเป็นรายรับ-รายจ่าย)',P+16,y+26,'400 14px '+F,C.t3);
+    T('ปล่อยกู้ '+d.loanCount+' รายการ ฿'+fmt(d.loanGiven)+'  ·  รับคืนเงินต้น '+d.repayCount+' รายการ ฿'+fmt(d.repaidP),P+16,y+56,'400 16px '+F,C.text);
+    y+=78+16;
+  }
+  y+=6;
+  if(draw){ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();}
+  T('ออกโดยระบบกองทุนวง Big Seven Band · '+fmtDate(today()),W/2,y+28,'400 13px '+F,C.t3,'center');
+  return y+28+28;
+}
+async function moBuildCanvas(){
+  const k=moKey,d=monthData(k);
+  try{await Promise.all([document.fonts.load("600 20px Kanit"),document.fonts.load("400 16px Sarabun"),document.fonts.load("600 16px Sarabun")]);}catch(e){}
+  const logo=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='logo.png';setTimeout(()=>res(null),3000);});
+  const W=720,H=Math.ceil(moPaint(document.createElement('canvas').getContext('2d'),W,0,d,k,logo,false));
+  let s=2;if(W*H*s*s>14e6)s=Math.max(1,Math.sqrt(14e6/(W*H)));
+  const c=document.createElement('canvas');c.width=Math.round(W*s);c.height=Math.round(H*s);
+  const ctx=c.getContext('2d');ctx.scale(s,s);
+  moPaint(ctx,W,H,d,k,logo,true);
+  return c;
+}
+async function moOpenImage(){
+  toast('กำลังสร้างรูป...',1500);
+  try{
+    const c=await moBuildCanvas();
+    const blob=await new Promise(res=>c.toBlob(res,'image/png'));
+    if(!blob)throw new Error('toBlob');
+    if(moImgUrl)URL.revokeObjectURL(moImgUrl);
+    moImgBlob=blob;moImgUrl=URL.createObjectURL(blob);moImgName='big7_summary_'+moKey+'.png';
+    document.getElementById('mo-img').src=moImgUrl;
+    document.getElementById('mo-img-sub').textContent='สรุปประจำเดือน '+monthLabel(moKey);
+    let canShare=false;
+    try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([blob],moImgName,{type:'image/png'})]}));}catch(e){}
+    document.getElementById('mo-share-btn').style.display=canShare?'block':'none';
+    document.getElementById('mo-img-modal').classList.add('show');
+  }catch(e){console.error('moOpenImage',e);toast('สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง');}
+}
+function moDownload(){
+  if(!moImgUrl)return;
+  const a=document.createElement('a');a.href=moImgUrl;a.download=moImgName;a.style.cssText='position:fixed;top:-999px;left:-999px';
+  document.body.appendChild(a);a.click();setTimeout(()=>{if(a.parentNode)a.parentNode.removeChild(a);},1500);
+  toast('กำลังบันทึกรูป...');
+}
+async function moShare(){
+  if(!moImgBlob)return;
+  try{await navigator.share({files:[new File([moImgBlob],moImgName,{type:'image/png'})],title:'สรุปรายเดือน Big Seven Band'});}
+  catch(e){if(!e||e.name!=='AbortError')toast('ส่งต่อไม่สำเร็จ');}
+}
+function moCloseImage(){document.getElementById('mo-img-modal').classList.remove('show');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')moCloseImage();});
 
 // ===== SHARE =====
 let shareData={};
